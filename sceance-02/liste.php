@@ -76,7 +76,7 @@ $pastillesEtat = [
               <td><?= $equipement['reference'] ?></td>
               <td><?= $equipement['designation'] ?></td>
               <td><span class="badge text-bg-<?= $pastillesEtat[$equipement['etat']] ?>"><?= $equipement['etat'] ?></span></td>
-              <td><a class="btn btn-outline-primary btn-sm" href="detail.php?reference=<?= $equipement['reference'] ?>">Voir</a></td>
+              <td><a class="btn btn-outline-primary btn-sm" href="detail.php?id=<?= $equipement['id'] ?>">Voir</a></td>
             </tr>
           <?php endforeach; ?>
         </tbody>
