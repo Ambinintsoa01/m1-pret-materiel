@@ -1,3 +1,15 @@
+<?php
+require __DIR__ . '/inc/db.php';
+
+$pdo = connecter();
+$comptagesParEtat = $pdo->query(
+    'SELECT etat, COUNT(*) AS nombre
+     FROM equipements
+     GROUP BY etat
+     ORDER BY etat'
+)->fetchAll();
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -41,7 +53,26 @@
     </header>
 
     <main class="container py-4">
-        <h2 class="mb-4">Hello!</h2>
+        <h2 class="mb-4">Équipements par état</h2>
+        <div>
+            <p>Bienvenue sur la page d'accueil du système de prêt de matériel.</p>
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>État</th>
+                    <th>Nombre d'équipements</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($comptagesParEtat as $comptage): ?>
+                    <tr>
+                        <td><?= e($comptage['etat']) ?></td>
+                        <td><?= (int) $comptage['nombre'] ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
     </main>
 
     <footer class="container mt-4 border-top py-3 text-center text-body-secondary small">
