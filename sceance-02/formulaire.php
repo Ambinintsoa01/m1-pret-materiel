@@ -21,7 +21,7 @@ $valeurSaisie = static function (string $champ): string {
 if ($_POST) {
   $verification = $pdo->prepare('SELECT etat FROM equipements WHERE id = :id');
   $verification->execute(['id' => (int) $_POST['equipement']]);
-  
+
   if ($verification->fetchColumn() !== 'Disponible') {
     $erreur[] = 'Cet équipement n’est plus disponible.';
   }
@@ -68,15 +68,7 @@ if ($_POST) {
 <!doctype html>
 <html lang="fr">
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Équipements | Prêt de matériel</title>
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-    rel="stylesheet" />
-  <link href="css/style.css" rel="stylesheet" />
-</head>
+<?php include __DIR__ . '/inc/header.php'; ?>
 
 <body>
   <header>
@@ -164,9 +156,8 @@ if ($_POST) {
     </div>
   </main>
 
-  <footer class="container mt-4 border-top py-3 text-center text-body-secondary small">
-    <p class="mb-0">© 2026 ITUniversity</p>
-  </footer>
+  <?php include __DIR__ . '/inc/footer.php'; ?>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 

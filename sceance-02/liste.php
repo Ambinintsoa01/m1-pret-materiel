@@ -5,24 +5,16 @@ $pdo = connecter();
 $equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
 
 $pastillesEtat = [
-    'Disponible' => 'success',
-    'Prêté' => 'warning',
-    'En panne' => 'danger',
+  'Disponible' => 'success',
+  'Prêté' => 'warning',
+  'En panne' => 'danger',
 ];
 ?>
 
 <!doctype html>
 <html lang="fr">
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Équipements | Prêt de matériel</title>
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-    rel="stylesheet" />
-  <link href="css/style.css" rel="stylesheet" />
-</head>
+<?php include __DIR__ . '/inc/header.php'; ?>
 
 <body>
   <header>
@@ -84,9 +76,8 @@ $pastillesEtat = [
     </div>
   </main>
 
-  <footer class="container mt-4 border-top py-3 text-center text-body-secondary small">
-    <p class="mb-0">© 2026 ITUniversity</p>
-  </footer>
+  <?php include __DIR__ . '/inc/footer.php'; ?>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
