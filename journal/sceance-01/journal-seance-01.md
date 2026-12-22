@@ -8,7 +8,7 @@
 | **Durée réelle** | 3h |
 | **Dépôt public** | https://github.com/Ambinintsoa01/m1-pret-materiel.git |
 | **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md` |
-| **Dernier commit** | |
+| **Dernier commit** | Rendu journal|
 
 ---
 
