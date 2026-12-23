@@ -41,6 +41,19 @@ function rediriger(string $chemin, array $parametres = []): void
     exit;
 }
 
+function flash(string $message): void
+{
+    $_SESSION['flash'] = $message;
+}
+
+function lire_flash(): ?string
+{
+    $message = $_SESSION['flash'] ?? null;
+    unset($_SESSION['flash']);
+
+    return is_string($message) ? $message : null;
+}
+
 function erreur(int $code, string $message): void
 {
     http_response_code($code);

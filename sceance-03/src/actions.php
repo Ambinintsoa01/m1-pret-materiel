@@ -172,6 +172,7 @@ function action_enregistrer(): void
                     'remarques' => $valeurs['remarques'] === '' ? null : $valeurs['remarques'],
                 ]);
                 $pdo->commit();
+                flash('Prêt enregistré');
                 rediriger('/equipements/' . $idEquipement);
             }
         } catch (Throwable $exception) {
@@ -199,6 +200,7 @@ function action_retour(int $id): void
 {
     $pdo = connecter();
     $pdo->beginTransaction();
+    $retourEnregistre = false;
 
     try {
         $requete = $pdo->prepare('SELECT equipement_id FROM prets WHERE id = :id');
@@ -218,6 +220,7 @@ function action_retour(int $id): void
         $miseAJour->execute(['id' => $id]);
 
         if ($miseAJour->rowCount() === 1) {
+            $retourEnregistre = true;
             $actifs = $pdo->prepare(
                 'SELECT COUNT(*) FROM prets
                  WHERE equipement_id = :equipement_id
@@ -241,6 +244,10 @@ function action_retour(int $id): void
             $pdo->rollBack();
         }
         throw $exception;
+    }
+
+    if ($retourEnregistre) {
+        flash('Retour enregistré');
     }
 
     rediriger('/equipements/' . $pret['equipement_id']);

@@ -3,6 +3,7 @@ $chemin = chemin_courant();
 $accueilActif = $chemin === '/';
 $equipementsActif = preg_match('#^/equipements(?:/\d+)?$#', $chemin) === 1;
 $formulaireActif = $chemin === '/prets/nouveau';
+$messageFlash = lire_flash();
 ?>
 <!doctype html>
 <html lang="fr">
@@ -10,7 +11,7 @@ $formulaireActif = $chemin === '/prets/nouveau';
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title><?= e($titre) ?> | <?= e(NOM_APPLICATION) ?></title>
+  <title><?= e($titre ?? 'Accueil') ?> | <?= e(NOM_APPLICATION) ?></title>
   <link
     href="<?= e(url('https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css')) ?>"
     rel="stylesheet" />
@@ -65,7 +66,10 @@ $formulaireActif = $chemin === '/prets/nouveau';
   </header>
 
   <main class="container py-4">
-    <?= $contenu ?>
+    <?php if ($messageFlash !== null): ?>
+      <div class="alert alert-success" role="status"><?= e($messageFlash) ?></div>
+    <?php endif; ?>
+    <?= $contenu ?? '' ?>
   </main>
 
   <footer class="container mt-4 border-top py-3 text-center text-body-secondary small">
