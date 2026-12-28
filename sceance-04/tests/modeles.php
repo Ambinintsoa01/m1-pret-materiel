@@ -46,6 +46,50 @@ try {
         'disponibles() ne retourne que les équipements disponibles'
     );
 
+    $aujourdhui = new DateTimeImmutable($pdo->query('SELECT date("now")')->fetchColumn());
+    $pretTest = $pdo->prepare(
+        'INSERT INTO prets
+            (equipement_id, emprunteur, email, date_sortie, date_retour_prevue, date_retour_effective, remarques)
+         VALUES
+            (3, :emprunteur, :email, :date_sortie, :date_retour_prevue, :date_retour_effective, :remarques)'
+    );
+    $casRetard = [
+        [
+            'emprunteur' => 'Test en retard',
+            'email' => 'retard@example.com',
+            'date_sortie' => $aujourdhui->modify('-10 days')->format('Y-m-d'),
+            'date_retour_prevue' => $aujourdhui->modify('-2 days')->format('Y-m-d'),
+            'date_retour_effective' => null,
+            'remarques' => 'test-en-retard',
+        ],
+        [
+            'emprunteur' => 'Test déjà rendu',
+            'email' => 'rendu@example.com',
+            'date_sortie' => $aujourdhui->modify('-10 days')->format('Y-m-d'),
+            'date_retour_prevue' => $aujourdhui->modify('-3 days')->format('Y-m-d'),
+            'date_retour_effective' => $aujourdhui->modify('-1 day')->format('Y-m-d'),
+            'remarques' => 'test-deja-rendu',
+        ],
+        [
+            'emprunteur' => 'Test à rendre plus tard',
+            'email' => 'futur@example.com',
+            'date_sortie' => $aujourdhui->format('Y-m-d'),
+            'date_retour_prevue' => $aujourdhui->modify('+1 day')->format('Y-m-d'),
+            'date_retour_effective' => null,
+            'remarques' => 'test-pas-encore-echu',
+        ],
+    ];
+    $pdo->exec('UPDATE equipements SET etat = "Prêté" WHERE id = 3');
+    foreach ($casRetard as $cas) {
+        $pretTest->execute($cas);
+    }
+    $remarquesEnRetard = array_column(App\Models\Pret::enRetard(), 'remarques');
+    verifier(in_array('test-en-retard', $remarquesEnRetard, true), 'enRetard() inclut un prêt échu et non rendu');
+    verifier(!in_array('test-deja-rendu', $remarquesEnRetard, true), 'enRetard() exclut un prêt déjà rendu');
+    verifier(!in_array('test-pas-encore-echu', $remarquesEnRetard, true), 'enRetard() exclut un prêt dont l’échéance n’est pas passée');
+    $pdo->exec("DELETE FROM prets WHERE remarques IN ('test-en-retard', 'test-deja-rendu', 'test-pas-encore-echu')");
+    $pdo->exec('UPDATE equipements SET etat = "Disponible" WHERE id = 3');
+
     $valeurs = [
         'emprunteur' => 'Testeur',
         'email' => 'testeur@example.com',
@@ -85,6 +129,7 @@ try {
 } catch (Throwable $exception) {
     verifier(false, 'exception pendant les tests : ' . $exception->getMessage());
 } finally {
+    unset($pretTest);
     $proprieteConnexion = new ReflectionProperty(App\Core\Database::class, 'pdo');
     $proprieteConnexion->setAccessible(true);
     $proprieteConnexion->setValue(null, null);

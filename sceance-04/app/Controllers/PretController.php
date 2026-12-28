@@ -28,6 +28,15 @@ class PretController extends Controller
         );
     }
 
+    public function retards(): void
+    {
+        $this->vue(
+            'retards',
+            ['prets' => Pret::enRetard()],
+            'Prêts en retard'
+        );
+    }
+
     public function enregistrer(): void
     {
         $valeurs = [];

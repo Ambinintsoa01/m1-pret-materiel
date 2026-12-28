@@ -3,6 +3,7 @@ $chemin = chemin_courant();
 $accueilActif = $chemin === '/';
 $equipementsActif = preg_match('#^/equipements(?:/\d+)?$#', $chemin) === 1;
 $formulaireActif = $chemin === '/prets/nouveau';
+$retardsActif = $chemin === '/prets/retards';
 $messageFlash = lire_flash();
 ?>
 <!doctype html>
@@ -57,6 +58,14 @@ $messageFlash = lire_flash();
                 href="<?= e(url('/prets/nouveau')) ?>"
                 <?= $formulaireActif ? 'aria-current="page"' : '' ?>>
                 Nouveau prêt
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link<?= $retardsActif ? ' active' : '' ?>"
+                href="<?= e(url('/prets/retards')) ?>"
+                <?= $retardsActif ? 'aria-current="page"' : '' ?>>
+                Prêts en retard
               </a>
             </li>
           </ul>

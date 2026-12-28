@@ -18,6 +18,21 @@ class Pret
         return $stmt->fetchAll();
     }
 
+    public static function enRetard(): array
+    {
+        $stmt = Database::construct()->query(
+            'SELECT prets.*, equipements.reference AS equipement_reference,
+                    equipements.designation AS equipement_designation
+             FROM prets
+             JOIN equipements ON equipements.id = prets.equipement_id
+             WHERE prets.date_retour_effective IS NULL
+               AND date(prets.date_retour_prevue) < date("now")
+             ORDER BY prets.date_retour_prevue, prets.id'
+        );
+
+        return $stmt->fetchAll();
+    }
+
     public static function valider(array $valeurs): array
     {
         $erreurs = [];
@@ -55,6 +70,7 @@ class Pret
             self::dateValide($valeurs['date_sortie'])
             && self::dateValide($valeurs['date_retour'])
             && $valeurs['date_retour'] < $valeurs['date_sortie']
+            && self::dateDifference($valeurs['date_sortie'], $valeurs['date_retour']) === false
         ) {
             $erreurs[] = 'Date de retour ne peut pas être avant la date de sortie';
         }
@@ -161,5 +177,21 @@ class Pret
     {
         $dateFormatee = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
         return $dateFormatee !== false && $dateFormatee->format('Y-m-d') === $date;
+    }
+
+    public static function dateDifference($datePret, $dateRendu): bool
+    {
+        $datePret = self::dateValide($datePret);
+        $dateRendu = self::dateValide($dateRendu);
+
+        if (!$datePret || !$dateRendu) {
+            return false;
+        }
+
+        $diff = \DateTimeImmutable::createFromFormat('!Y-m-d', $datePret)->diff(\DateTimeImmutable::createFromFormat('!Y-m-d', $dateRendu));
+        if ($diff > 14) {
+            return false;
+        }
+        return true;
     }
 }
