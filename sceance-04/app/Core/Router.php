@@ -1,31 +1,45 @@
 <?php
+
 namespace App\Core;
 
-function repartir(string $methode, string $chemin, array $routes): void
+class Router
 {
-    $chemin_connu = false;
-    $methodes_autorisees = [];
-
-    foreach ($routes as [$methode_route, $motif, $action]) {
-        if (preg_match($motif, $chemin, $trouve) !== 1) {
-            continue;
-        }
-        $chemin_connu = true;
-        $methodes_autorisees[] = $methode_route;
-
-        if ($methode_route !== $methode) {
-            continue;
-        }
-
-        array_shift($trouve);
-        $action(...array_map('intval', $trouve));
-        return;
+    public function __construct(private array $routes)
+    {
     }
 
-    if ($chemin_connu) {
-        header('Allow: ' . implode(', ', array_unique($methodes_autorisees)));
-        erreur(405, 'Méthode non autorisée pour cette adresse.');
-        return;
+    public function repartir(Request $request): void
+    {
+        $cheminConnu = false;
+        $methodesAutorisees = [];
+
+        foreach ($this->routes as $route) {
+            [$methodeRoute, $motif, [$classeControleur, $methodeControleur]] = $route;
+            if (preg_match($motif, $request->chemin(), $captures) !== 1) {
+                continue;
+            }
+
+            $cheminConnu = true;
+            $methodesAutorisees[] = $methodeRoute;
+
+            if ($methodeRoute !== $request->methode()) {
+                continue;
+            }
+
+            $parametres = array_map('intval', array_slice($captures, 1));
+
+            $controleur = new $classeControleur($request);
+            $controleur->$methodeControleur(...$parametres);
+
+            return;
+        }
+
+        if ($cheminConnu) {
+            header('Allow: ' . implode(', ', array_unique($methodesAutorisees)));
+            (new Controller($request))->erreur(405, 'Méthode non autorisée pour cette adresse.');
+            return;
+        }
+
+        (new Controller($request))->erreur(404, 'Page introuvable.');
     }
-    erreur(404, 'Page introuvable.');
 }

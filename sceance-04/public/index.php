@@ -1,4 +1,6 @@
 <?php
+session_start();
+
 require __DIR__ . '/../config/config.php';
 require RACINE . '/app/autoload.php';
 require RACINE . '/app/helpers.php';

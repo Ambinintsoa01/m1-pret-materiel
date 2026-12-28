@@ -11,7 +11,7 @@ class Equipement
     {
         $stmt = Database::construct()->prepare('SELECT * FROM equipements WHERE id = :id');
         $stmt->execute([':id' => $id]);
-        return $stmt->fetchAll();
+        return $stmt->fetch();
     }
 
     public static function tous(string $recherche = ''): array
@@ -23,19 +23,18 @@ class Equipement
 
     public static function disponibles(): array
     {
-        $stmt = Database::construct()->prepare('SELECT * FROM equipements WHERE disponible = 1');
+        $stmt = Database::construct()->prepare(
+            'SELECT * FROM equipements WHERE etat = "Disponible" ORDER BY reference'
+        );
+        $stmt->execute();
         return $stmt->fetchAll();
     }
 
     public static function estDisponible(int $id): bool
     {
-        $stmt = Database::construct()->prepare('SELECT disponible FROM equipements WHERE id = :id');
+        $stmt = Database::construct()->prepare('SELECT etat FROM equipements WHERE id = :id');
         $stmt->execute([':id' => $id]);
-        $result = $stmt->fetchAll();
-        if ($result) {
-            return (bool)$result[0]['disponible'];
-        }
-        return false;
+        return $stmt->fetchColumn() === 'Disponible';
     }
 
     public static function decompte(): array

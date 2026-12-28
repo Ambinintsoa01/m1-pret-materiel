@@ -1,9 +1,9 @@
 <?php
 return [
-    ['GET',  '#^/$#',                       'action_accueil'],
-    ['GET',  '#^/equipements$#',            'action_liste'],
-    ['GET',  '#^/equipements/(\d+)$#',      'action_detail'],
-    ['GET',  '#^/prets/nouveau$#',          'action_formulaire'],
-    ['POST', '#^/prets/nouveau$#',          'action_enregistrer'],
-    ['POST', '#^/prets/(\d+)/retour$#',     'action_retour'],
+    ['GET',  '#^/$#',                       [\App\Controllers\AccueilController::class, 'index']],
+    ['GET',  '#^/equipements$#',            [\App\Controllers\EquipementController::class, 'liste']],
+    ['GET',  '#^/equipements/(\d+)$#',      [\App\Controllers\EquipementController::class, 'detail']],
+    ['GET',  '#^/prets/nouveau$#',          [\App\Controllers\PretController::class, 'formulaire']],
+    ['POST', '#^/prets/nouveau$#',          [\App\Controllers\PretController::class, 'enregistrer']],
+    ['POST', '#^/prets/(\d+)/retour$#',     [\App\Controllers\PretController::class, 'retour']],
 ];
