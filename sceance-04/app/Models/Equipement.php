@@ -16,7 +16,7 @@ class Equipement
 
     public static function tous(string $recherche = ''): array
     {
-        $stmt = Database::construct()->prepare('SELECT * FROM equipements WHERE nom LIKE :recherche');
+        $stmt = Database::construct()->prepare('SELECT * FROM equipements WHERE designation LIKE :recherche');
         $stmt->execute([':recherche' => "%$recherche%"]);
         return $stmt->fetchAll();
     }

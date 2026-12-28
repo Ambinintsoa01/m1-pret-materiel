@@ -1,4 +1,6 @@
 <?php
+namespace App\Core;
+
 function repartir(string $methode, string $chemin, array $routes): void
 {
     $chemin_connu = false;
