@@ -8,7 +8,7 @@ if ($fichierTemporaire === false) {
 
 define('DB_FILE', $fichierTemporaire);
 require __DIR__ . '/../config/config.php';
-require RACINE . '/app/autoload.php';
+require __DIR__ . '/../vendor/autoload.php';
 
 $echecs = 0;
 

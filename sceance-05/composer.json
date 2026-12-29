@@ -5,7 +5,7 @@
     },
     "autoload": {
         "psr-4": {
-            "3303\\PretMateriel\\": "src/"
+            "App\\": "app/"
         }
     }
 }
