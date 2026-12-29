@@ -24,21 +24,10 @@ function url(string $chemin, array $parametres = []): string
     return $chemin . '?' . http_build_query($parametres);
 }
 
-function vue(string $gabarit, array $donnees, string $titre): void
+function afficher(string $gabarit, array $donnees, string $titre): void
 {
-    extract($donnees, EXTR_SKIP);
-
-    ob_start();
-    require RACINE . '/templates/' . $gabarit . '.php';
-    $contenu = ob_get_clean();
-
-    require RACINE . '/templates/layout.php';
-}
-
-function rediriger(string $chemin, array $parametres = []): void
-{
-    header('Location: ' . url($chemin, $parametres), true, 303);
-    exit;
+    \Flight::render($gabarit, $donnees, 'contenu');
+    \Flight::render('layout', ['titre' => $titre]);
 }
 
 function flash(string $message): void
@@ -56,12 +45,20 @@ function lire_flash(): ?string
 
 function erreur(int $code, string $message): void
 {
-    http_response_code($code);
-    vue('erreur', ['message' => $message], 'Erreur');
+    \Flight::render('erreur', ['message' => $message], 'contenu');
+    \Flight::render('layout', ['titre' => 'Erreur'], 'pageErreur');
+    $page = \Flight::view()->get('pageErreur');
+    if (!is_string($page)) {
+        throw new RuntimeException('Impossible de générer la page d’erreur.');
+    }
+
+    \Flight::halt($code, $page);
 }
 
 function chemin_courant(): string
 {
-    $chemin = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
+    $chemin = parse_url(\Flight::request()->url, PHP_URL_PATH);
+    $chemin = is_string($chemin) && $chemin !== '' ? $chemin : '/';
+
     return $chemin === '/' ? '/' : rtrim($chemin, '/');
 }

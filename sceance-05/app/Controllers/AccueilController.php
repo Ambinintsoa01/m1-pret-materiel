@@ -2,10 +2,9 @@
 
 namespace App\Controllers;
 
-use App\Core\Controller;
 use App\Models\Equipement;
 
-class AccueilController extends Controller
+class AccueilController
 {
     public function index(): void
     {
@@ -14,7 +13,7 @@ class AccueilController extends Controller
             $comptages[] = ['etat' => $etat, 'nombre' => $nombre];
         }
 
-        $this->vue(
+        \afficher(
             'accueil',
             ['comptages' => $comptages],
             'Accueil'

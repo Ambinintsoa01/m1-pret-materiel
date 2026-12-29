@@ -2,17 +2,17 @@
 
 namespace App\Controllers;
 
-use App\Core\Controller;
+use Flight;
 use App\Models\Equipement;
 use App\Models\Pret;
 
-class EquipementController extends Controller
+class EquipementController
 {
     public function liste(): void
     {
-        $recherche = $this->request->get('q');
+        $recherche = trim((string) (Flight::request()->query->q ?? ''));
 
-        $this->vue(
+        \afficher(
             'liste',
             [
                 'equipements' => Equipement::tous($recherche),
@@ -22,15 +22,15 @@ class EquipementController extends Controller
         );
     }
 
-    public function detail(int $id): void
+    public function detail(string $id): void
     {
+        $id = (int) $id;
         $equipement = Equipement::trouver($id);
         if ($equipement === false) {
-            $this->erreur(404, 'Équipement introuvable.');
-            return;
+            \erreur(404, 'Équipement introuvable.');
         }
 
-        $this->vue(
+        \afficher(
             'detail',
             [
                 'equipement' => $equipement,

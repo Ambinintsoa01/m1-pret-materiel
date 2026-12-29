@@ -2,15 +2,16 @@
 
 namespace App\Controllers;
 
-use App\Core\Controller;
+use Flight;
 use App\Models\Equipement;
 use App\Models\Pret;
 
-class PretController extends Controller
+class PretController
 {
     public function formulaire(): void
     {
-        $this->vue(
+        $equipement = Flight::request()->query->equipement ?? '';
+        \afficher(
             'formulaire',
             [
                 'equipements' => Equipement::disponibles(),
@@ -18,7 +19,7 @@ class PretController extends Controller
                 'valeurs' => [
                     'emprunteur' => '',
                     'email' => '',
-                    'equipement' => $this->request->get('equipement'),
+                    'equipement' => is_string($equipement) ? trim($equipement) : '',
                     'date_sortie' => '',
                     'date_retour' => '',
                     'remarques' => '',
@@ -30,7 +31,7 @@ class PretController extends Controller
 
     public function retards(): void
     {
-        $this->vue(
+        \afficher(
             'retards',
             ['prets' => Pret::enRetard()],
             'Prêts en retard'
@@ -39,22 +40,24 @@ class PretController extends Controller
 
     public function enregistrer(): void
     {
+        $requete = Flight::request();
         $valeurs = [];
         foreach (['emprunteur', 'email', 'equipement', 'date_sortie', 'date_retour', 'remarques'] as $champ) {
-            $valeurs[$champ] = $this->request->post($champ);
+            $valeur = $requete->data->$champ ?? '';
+            $valeurs[$champ] = is_string($valeur) ? trim($valeur) : '';
         }
 
         $erreurs = Pret::valider($valeurs);
         if ($erreurs === []) {
             if (Pret::enregistrer($valeurs)) {
                 \flash('Prêt enregistré');
-                $this->rediriger('/equipements/' . (int) $valeurs['equipement']);
+                Flight::redirect('/equipements/' . (int) $valeurs['equipement']);
             }
 
             $erreurs[] = 'Cet équipement n’est plus disponible.';
         }
 
-        $this->vue(
+        \afficher(
             'formulaire',
             [
                 'equipements' => Equipement::disponibles(),
@@ -65,19 +68,17 @@ class PretController extends Controller
         );
     }
 
-    public function retour(int $id): void
+    public function retour(string $id): void
     {
-        $retour = Pret::rendre($id);
+        $retour = Pret::rendre((int) $id);
         if ($retour === false) {
-            $this->erreur(404, 'Prêt introuvable.');
-            return;
+            \erreur(404, 'Prêt introuvable.');
         }
 
         if ($retour['enregistre']) {
             \flash('Retour enregistré');
         }
 
-        $this->rediriger('/equipements/' . $retour['equipement_id']);
+        Flight::redirect('/equipements/' . $retour['equipement_id']);
     }
-
 }
