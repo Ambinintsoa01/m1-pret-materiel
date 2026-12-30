@@ -1,5 +1,6 @@
 {
     "name": "3303/pret-materiel",
+    "description": "Application de gestion de prêt de matériel",
     "require": {
         "flightphp/core": "^3.19"
     },
