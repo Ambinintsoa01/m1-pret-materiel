@@ -1,0 +1,11 @@
+{
+    "name": "3303/pret-materiel",
+    "require": {
+        "flightphp/core": "^3.19"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    }
+}
